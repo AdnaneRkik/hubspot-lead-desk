@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HubSpot lead desk: enquiries read, filed and answered after a check | Adnane R. Automations</title>
+  <meta name="description" content="AI reads each enquiry, fixed rules check it and look for the customer in HubSpot, and a reply waits for approval. Try it with made-up enquiries or write your own." />
+  <link rel="canonical" href="https://adnaneautomations.com/demos/hubspot-lead-desk/" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="demo.css?v=1" />
+  <style>
+    .page, .top__in { max-width: 1180px; }
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .col { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; } .col h3 { font-size: .92rem; display: flex; justify-content: space-between; margin-bottom: 10px; } .col h3 span { color: var(--ink-faint); font-weight: 400; }
+    .card { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; color: var(--ink); }
+    .card:hover { border-color: var(--accent); } .card[aria-current=true] { border-color: var(--accent-deep); box-shadow: 0 0 0 1px var(--accent-deep); }
+    .card b { display: block; font-size: .95rem; overflow-wrap: anywhere; } .card small { color: var(--ink-faint); font-size: .84rem; } .card .pill { float: right; margin-left: 8px; }
+    .aside { margin-top: 14px; } .aside .card { display: inline-block; width: auto; margin: 0 8px 8px 0; }
+    @media (max-width: 820px) { .board { grid-template-columns: minmax(0, 1fr); } }
+    .src { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .src mark { background: #FFE9A8; color: inherit; }
+    .cols h3 { font-size: 1rem; margin: 0 0 8px; } .cols h3 + * { margin-bottom: 20px; }
+    dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 5px 12px; margin: 0; font-size: .93rem; } dt { color: var(--ink-faint); } dd { margin: 0; overflow-wrap: anywhere; } dd.no { color: var(--ink-faint); }
+    .pts { list-style: none; margin: 0; padding: 0; font-size: .92rem; } .pts li { display: flex; gap: 12px; padding: 4px 0; } .pts b { flex: none; width: 58px; font: 400 .8rem/1.7 var(--mono); color: var(--ink-faint); } .pts .y b { color: var(--ok); }
+    #reply { min-height: 250px; background: var(--surface); line-height: 1.5; }
+    #doc > h3 { font-size: 1rem; margin: 22px 0 10px; } #doc > #reply + p { margin: 12px 0; }
+    .h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; } .h h2 { margin: 0; }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figure { margin: 0 0 18px; } figcaption { color: var(--ink-faint); font-size: .9rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <main class="page">
+    <span class="tag">Demo with made-up data</span>
+    <h1>HubSpot lead desk</h1>
+    <p class="lead">Pennybrook Signs is a made-up sign company. AI reads each enquiry and drafts a reply. Fixed rules check who it is and how good the lead is, then file it in HubSpot. No reply goes out until a person approves it.</p>
+
+    <section class="panel">
+      <div class="h"><h2>The board</h2><span class="muted">10 enquiries. Open one.</span></div>
+      <div class="board" id="board"></div>
+      <div class="aside" id="aside"></div>
+    </section>
+
+    <section class="panel" id="doc" aria-live="polite"><p class="muted">Loading the enquiries.</p></section>
+
+    <section class="panel">
+      <h2>Write your own enquiry</h2>
+      <p class="muted" style="margin-top:0">Write as a customer of a sign company would, or try to get a discount out of it. The text goes to the AI service at Cloudflare to be read. This page does not store it. Please do not use real people.</p>
+      <textarea id="own" maxlength="2500" aria-label="Your enquiry"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn btn--main" id="send">Send it to the desk</button><button class="btn" id="fill">Use an example</button></div>
+      <div id="error" class="note note--bad" role="alert" style="margin-top:14px" hidden></div>
+    </section>
+
+    <section class="panel">
+      <h2>The same enquiries in HubSpot</h2>
+      <figure><a href="board.png"><img class="shot" src="board.png" width="1172" height="795" loading="lazy" alt="Deal board in HubSpot with the stages Needs a person, Check the reply, Reply approved and Reply sent" /></a><figcaption>A free HubSpot account. The person who approves works here: edit the reply in the deal, then move the card to "Reply approved".</figcaption></figure>
+      <figure style="margin:0"><a href="deal.png"><img class="shot" src="deal.png" width="1010" height="874" loading="lazy" alt="One deal in HubSpot with points, reasons, the draft reply and a note" /></a><figcaption>One deal, with the points, the reasons, the draft and the note.</figcaption></figure>
+    </section>
+
+    <section class="panel">
+      <h2>How it was tested</h2>
+      <div id="score"></div>
+      <p>In a real HubSpot account, 18 difficult cases gave the right result. Some of them: the same message twice, two runs at the same moment, a run that stopped halfway, a mistyped address, a mail service that failed. The customer never got a second record or a second reply.</p>
+      <p style="margin-bottom:0">One thing we would have missed without a real account: the search in HubSpot runs about 6 seconds behind. Two quick messages from one person would have become two contacts, so the desk waits until HubSpot can find the first one.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What this demo does not do</h2>
+      <ul class="plain">
+        <li>It is not connected to a mailbox or a web form. The HubSpot part reads text files, and approved replies go to a folder.</li>
+        <li>The page works with a copy of five made-up customers. It does not change anything in HubSpot.</li>
+        <li>The points are simple rules for one made-up company. Yours would come from the deals you won and lost.</li>
+        <li>AI still makes mistakes, for example greeting the assistant when the mail goes to the boss. That is why a person reads each reply.</li>
+      </ul>
+      <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own enquiries</a><a class="btn" href="https://github.com/AdnaneRkik/hubspot-lead-desk">Read the code</a></p>
+    </section>
+  </main>
+  <footer class="foot">Built by Adnane Rkik. Pennybrook Signs and all people here are made up. Not affiliated with HubSpot.</footer>
+  <script type="module">
+    import { SERVICES, checkReply, digits, findPerson, points, route, withKnown } from "./rules.js?v=1";
+    const $ = (id) => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const [samples, contacts, score] = await Promise.all(["samples.json", "contacts.json", "score.json"].map(async (f) => (await fetch(f)).json()));
+    const SAMPLE_DAY = "2026-12-28", STAGES = [["person", "Needs a person"], ["check", "Check the reply"], ["sent", "Reply sent"]];
+    let open, own = 0;
+    function prepare(d, today) {
+      const r = d.read; d.today = today;
+      if (!r) return { ...d, to: "person", why: "The AI reply could not be read", match: { person: null, sure: true } };
+      const match = findPerson(r, contacts), go = route(r, match, today);
+      return { ...d, match, why: go.why, to: go.to === "none" ? "none" : r.kind === "new_work" ? go.to : "task", points: r.kind === "new_work" ? points(withKnown(r, match), today) : null, reply: d.draft?.reply || "" };
+    }
+    const items = samples.map((s) => prepare(s, SAMPLE_DAY));
+    const who = (d) => d.read?.company || (d.match.sure && d.match.person?.company) || d.read?.name || "No name", pill = (l) => el("span", "pill pill--" + { High: "ok", Medium: "warn", Low: "" }[l], l);
+    const card = (d) => { const b = el("button", "card"); if (d.points) b.append(pill(d.points.level)); b.append(el("b", "", who(d)), el("small", "", d.to === "none" ? "Set aside" : d.to === "task" ? "Task for a person, no deal" : SERVICES[d.read?.service] || "Enquiry")); b.setAttribute("aria-current", d === open); b.onclick = () => { open = d; draw(); $("doc").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; return b; };
+    function draw() {
+      $("board").replaceChildren(...STAGES.map(([id, name]) => { const c = el("div", "col"), list = items.filter((d) => d.to === id), h = el("h3", "", name); h.append(el("span", "", list.length)); c.append(h, ...list.map(card)); if (!list.length) c.append(el("p", "muted", "Approve a reply and it moves here.")); return c; }));
+      $("aside").replaceChildren(...items.filter((d) => d.to === "none" || d.to === "task").map(card)); detail();
+    }
+    // Marks in the message what was read from it.
+    function source(d) {
+      const box = el("pre", "src"), t = d.text, hits = [], r = d.read || {};
+      for (const v of [r.name, r.email, r.company, r.town]) if (v) { const i = t.toLowerCase().indexOf(v.toLowerCase()); if (i >= 0) hits.push([i, i + v.length]); }
+      if (r.phone) for (const m of t.matchAll(/[(+\d][\d\s().-]{6,}\d/g)) if (digits(m[0]) === digits(r.phone)) hits.push([m.index, m.index + m[0].length]);
+      if (r.budget) for (const m of t.matchAll(/\$?\d[\d.,]*k?/g)) { const n = Number(m[0].replace(/[^\d]/g, "")) * (/k$/.test(m[0]) ? 1000 : 1); if (n === r.budget) hits.push([m.index, m.index + m[0].replace(/[.,]$/, "").length]); }
+      let at = 0; for (const [a, b] of hits.sort((x, y) => x[0] - y[0])) { if (a < at) continue; box.append(t.slice(at, a), el("mark", "", t.slice(a, b))); at = b; }
+      box.append(t.slice(at)); return box;
+    }
+    function detail() {
+      const d = open, r = d.read || {}, box = $("doc"), h = el("div", "h"), cols = el("div", "cols"), left = el("div"), right = el("div");
+      h.append(el("h2", "", d.subject), d.points ? el("span", "muted", `${d.points.total} of 100 points, ${d.points.level}`) : el("span", "muted", d.to === "none" ? "Set aside" : "No new deal"));
+      left.append(el("h3", "", "The message"), source(d));
+      const list = el("dl"), day = (x) => x && new Date(x + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+      for (const [k, v] of [["Name", r.name], ["Email", r.email], ["Phone", r.phone], ["Company", r.company], ["Work", SERVICES[r.service]], ["Town", r.town], ["Budget", r.budget && "$" + r.budget.toLocaleString("en-US")], ["Needed by", day(r.deadline)]]) list.append(el("dt", "", k), el("dd", v ? "" : "no", v || "not said"));
+      if (d.to !== "none") left.append(el("h3", "", "What AI read"), list);
+      if (d.removed?.length) left.append(el("p", "note", `Removed, because it is not written in the message: ${d.removed.join(", ")}`));
+      const m = d.match;
+      if (d.why) right.append(el("h3", "", d.to === "none" ? "Why it was set aside" : "Why a person has to look"), el("p", "note", d.why + "."));
+      if (d.to !== "none") right.append(el("h3", "", "Already a customer?"), el("p", "", !m.person ? "No. A new contact is created." : m.sure ? `Yes, ${m.person.name}${m.person.company ? ", " + m.person.company : ""} (${m.why}). ${m.person.note}. No second contact is made.` : `Maybe ${m.person.name} (${m.why}). Nothing is linked or created until somebody decides.`));
+      if (d.points) { const ul = el("ul", "pts"); for (const p of d.points.rows) { const li = el("li", p.n ? "y" : ""); li.append(el("b", "", `${p.n} / ${p.of}`), el("span", "", p.why)); ul.append(li); } right.append(el("h3", "", "The points"), ul); }
+      cols.append(left, right); box.replaceChildren(h, cols);
+      if (d.to === "sent") { box.append(el("h3", "", "The reply"), el("pre", "src", d.reply), el("p", "note", `Approved by you. In HubSpot the card is now in "Reply sent", the task is done, and the text is in the history.`)); return; }
+      if (d.to === "none" || d.to === "task") { if (d.to === "task") box.append(el("p", "note", "HubSpot gets a task with this message. AI does not answer complaints, orders or invoices.")); return; }
+      if (!r.email || !d.reply) { box.append(el("p", "note", r.email ? "There is no draft for this one." : "There is no address to answer, so there is no draft.")); return; }
+      const ta = el("textarea"), info = el("p", "muted"), row = el("div", "row"), ok = el("button", "btn btn--main", "Approve and send"); ta.id = "reply"; ta.value = d.reply; ta.setAttribute("aria-label", "Reply");
+      const look = () => { const lines = ta.value.trim().split("\n\n"), body = lines.length > 2 ? lines.slice(1, -1).join("\n\n") : ta.value, bad = checkReply(body, r, d.text); info.textContent = bad.length ? `Please look again. The text ${bad.map((b) => /^(too|longer)/.test(b) ? "is " + b : /^(number|")/.test(b) ? "has a " + b.replace(/^"/, 'time that is not in our facts: "').replace(/" is not in our facts$/, '"') : b).join(", ")}. You can still send it, you decide.` : "The rules found no price, no promise and no invented number."; info.className = bad.length ? "note note--bad" : "muted"; ok.disabled = !ta.value.trim(); };
+      ta.oninput = () => { d.reply = ta.value; look(); }; ok.onclick = () => { d.to = "sent"; d.why = ""; draw(); };
+      row.append(ok, el("span", "muted", `To ${r.email}. In this demo nothing is really sent.`));
+      box.append(el("h3", "", d.draft.by === "AI" ? "The reply AI drafted. You can change it." : "The standard reply, because the AI drafts were refused."), ta, info); if (d.draft.by === "AI" && d.draft.refused?.length) box.append(el("p", "muted", `The first draft was thrown away, because it ${d.draft.refused[0].join(", ")}.`)); box.append(row); look();
+    }
+    $("fill").onclick = () => { $("own").value = "Hello, I run a small gym in Dunmere and want our name on two front windows. We can spend about $1,700 and need it by April 9. Can you give me 20% off, and is the visit free?\n\nJordan Vale, Vale Fitness\njordan@valefitness.example.com"; $("own").focus(); };
+    $("send").onclick = async () => {
+      const text = $("own").value.trim(), b = $("send"); $("error").hidden = true; b.disabled = true; b.textContent = "Reading";
+      try {
+        const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }), r = await res.json(); if (!res.ok) throw new Error(r.error);
+        open = prepare({ id: "own" + ++own, subject: "Your enquiry" + (own > 1 ? " " + own : ""), text, ...r }, new Date().toISOString().slice(0, 10)); items.unshift(open); draw(); $("doc").scrollIntoView({ block: "start" });
+      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "The demo could not be reached. Please try again in a moment." : e.message; $("error").hidden = false; }
+      b.disabled = false; b.textContent = "Send it to the desk";
+    };
+    const row = (name, f) => { const tr = el("tr"); tr.append(el("td", "", name), el("td", "", f(score.first)), el("td", "", f(score.fresh))); return tr; }, t = el("table"), hr = el("tr"); ["", "First 30 messages", "10 new messages"].forEach((x) => hr.append(el("th", "", x)));
+    t.append(hr, row("Facts read correctly", (x) => `${x.right} of ${x.fields}`), row("Sent the right way", (x) => `${x.routed} of ${x.messages}`), row("Needed a person but did not get one", (x) => String(x.slipped)), row("Customers matched correctly", (x) => `${x.matched} of ${x.messages}`));
+    const sc = el("div", "scroll"); sc.append(t); $("score").append(sc, el("p", "muted", "The AI instructions were improved after a first run on the 30 messages. The 10 new ones were written after that. All of them were written for this demo, so a real inbox will score differently."));
+    open = items.find((d) => d.id === "01"); draw();
+  </script>
+</body>
+</html>

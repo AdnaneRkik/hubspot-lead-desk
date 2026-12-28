@@ -1,0 +1,14 @@
+{
+  "name": "hubspot-lead-desk",
+  "version": "1.0.0",
+  "description": "Reads enquiries with AI, checks them with fixed rules, files them in HubSpot and drafts a reply that a person approves. Demo with made-up data.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "eval": "node eval/run.mjs",
+    "page": "cp functions/_lib/leads/rules.js public/rules.js && node scripts/contacts.mjs",
+    "try": "node hubspot/try.mjs"
+  }
+}
