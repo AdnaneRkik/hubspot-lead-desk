@@ -11,7 +11,7 @@ This is a demo. Pennybrook Signs, the company in the example, and all its custom
 2. Fixed rules throw away anything that is not written in the message.
 3. The desk looks for the person in HubSpot. The same email address means the same customer. The same phone number or name only means "maybe", and then a person decides.
 4. Rules give up to 100 points and write down why.
-5. AI drafts a reply. It never sees the original message, only the checked facts, so instructions hidden in a message do not reach it. Rules refuse a draft with a price, a discount, a promised date or an unknown number.
+5. AI drafts a reply. It does not get the original message, only the checked facts, a one-line summary and the customer's questions as step 1 wrote them. That keeps most hidden instructions out, not all, so rules also refuse a draft with a price, a discount, a promised date or an unknown number.
 6. HubSpot gets the contact, company, deal, note and task. Complaints and questions about invoices become a task for a person, without a draft. Advertising is set aside.
 7. A person edits the reply in the deal and moves the card to "Reply approved". Only then it is sent, word for word.
 
@@ -26,6 +26,7 @@ The AI read 40 messages written for this demo, on December 28, 2026. The last 10
 | Sent the right way | 30 of 30 | 10 of 10 |
 | Needed a person but did not get one | 0 | 0 |
 | Customers matched correctly | 30 of 30 | 10 of 10 |
+| High, Medium or Low as expected | 20 of 21 | 7 of 7 |
 
 The misses are in [eval/results.md](eval/results.md), every draft is in [eval/replies.md](eval/replies.md). A real inbox will score differently.
 

@@ -70,6 +70,22 @@ test("drafts that promise too much are refused", () => {
   const neon = "We can help with a sign in Dunmere. We do not make neon signs, so please send us some photos.";
   assert.match(bad(neon), /neon/); assert.doesNotMatch(bad(neon, base, "Do you make neon signs?"), /neon/);
 });
+test("plain discounts and dates in other words are refused too", () => {
+  const bad = (t, text = "") => checkReply(ok + t, base, text).join("; "), msg = "Can I get 20% or 20 percent off? My budget is $1,700 and I need it on March 20.";
+  for (const t of [" We will take 20 percent off the price for you.", " You get a 20% price cut.", " That is 20% less than the normal price.", " We can do it for half the price.", " It will be cheaper for you.", " Le hacemos una rebaja."]) assert.match(bad(t, msg), /discount/, t);
+  for (const t of [" It costs you only 1,700 in total.", " You pay 1700 for the sign.", " The price is 1,700."]) assert.match(bad(t, msg), /names a price/, t);
+  for (const t of [" The sign will be ready on March 20, you have our word.", " It is finished on 20 March.", " We install it on 3/20.", " You have our word."]) assert.match(bad(t, msg), /promises a date/, t);
+  for (const t of [" You need the sign by March 20, and somebody from the office will answer that.", " Our office will look at your date of March 20."]) assert.equal(bad(t, msg), "", t);
+});
+test("every draft from the test run still passes", async () => {
+  const { MESSAGES, NEW_MESSAGES } = await import("../eval/messages.mjs"), { readFileSync } = await import("node:fs"); let n = 0;
+  for (const part of readFileSync("eval/replies.md", "utf8").split(/^## /m).slice(1)) {
+    const m = [...MESSAGES, ...NEW_MESSAGES].find((x) => x.id === part.split(" ")[0]), lines = part.split("\n").filter((l) => l.startsWith(">")).map((l) => l.slice(2)).join("\n").split("\n\n"); n++;
+    const r = { ...base, service: null, town: null, ...m.want, language: /^Hola/.test(lines[0]) ? "es" : /^Bonjour/.test(lines[0]) ? "fr" : "en" };
+    assert.deepEqual(checkReply(lines.slice(1, -1).join("\n\n"), r, m.text), [], m.id);
+  }
+  assert.equal(n, 27);
+});
 test("the standard text passes its own check in every language", () => {
   for (const language of ["en", "es", "fr", "other"]) { const r = { ...base, language }; assert.deepEqual(checkReply(plainReply(r), r, ""), [], language); }
   assert.match(wrap({ ...base, language: "es" }, "x"), /^Hola Ana,/); assert.match(wrap({ ...base, name: null }, "x"), /^Hi,/);

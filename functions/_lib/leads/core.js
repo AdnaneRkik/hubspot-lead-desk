@@ -49,7 +49,8 @@ export async function readMessage(ai, text, today) {
   return { ...(read ? keepWhatIsWritten(read, text) : { read: null, removed: [] }), units: out.usage?.neurons || 0 };
 }
 
-// The drafting step never sees the original message, only the facts that passed the rules. An instruction hidden in the message stays behind.
+// The drafting step does not get the original message, only the facts that passed the rules, plus the summary and the questions the first step wrote.
+// Those two are free text, so checkReply has to catch what slips through.
 export async function draftReply(ai, r, text, note = "") {
   const order = { en: "English", es: "Spanish", fr: "French" }[lang(r)], tried = []; let units = 0;
   const ask = `Language: ${order}\nThey want: ${SERVICES[r.service] || "something that is not on our list, so probably not our work"}. ${r.summary}\nTown: ${r.town || "not said"}${r.town && !TOWNS.includes(r.town) ? " (outside our area)" : ""}\nQuestions: ${r.questions.join(" | ") || "none"}\nMissing, ask for: ${missing(r).join(" and ") || "nothing"}${note ? `\nTell them: ${note}` : ""}`;

@@ -64,7 +64,7 @@ export function points(r, today) {
   add(r.budget >= 1500 ? 20 : r.budget ? 10 : 0, 20, r.budget ? `Budget named: $${r.budget.toLocaleString("en-US")}` : "No budget named");
   const gap = r.deadline ? dayGap(today, r.deadline) : null;
   add(gap !== null && gap >= 0 && gap <= 90 ? 15 : gap > 90 ? 5 : 0, 15, gap === null ? "No date named" : gap < 0 ? "The date is in the past" : `Needed in ${gap} days`);
-  add(r.phone ? 10 : 0, 10, r.phone ? "Left a phone number" : "No phone number");
+  add(r.phone ? 10 : 0, 10, r.onFile ? "Phone number already on file" : r.phone ? "Left a phone number" : "No phone number");
   add(r.company ? 5 : 0, 5, r.company ? `Company named: ${r.company}` : "No company named");
   const total = rows.reduce((s, x) => s + x.n, 0);
   return { total, level: total >= 65 && canServe(r) ? "High" : total >= 40 ? "Medium" : "Low", rows };
@@ -87,7 +87,7 @@ export function route(r, match, today) {
 
 export const canServe = (r) => !!SERVICES[r.service] && (!r.town || TOWNS.includes(r.town));
 // A known customer does not have to give the phone number again.
-export const withKnown = (r, match) => (match?.sure && match.person ? { ...r, phone: r.phone || match.person.phone, company: r.company || match.person.company } : r);
+export const withKnown = (r, match) => (match?.sure && match.person ? { ...r, onFile: !r.phone && !!match.person.phone, phone: r.phone || match.person.phone, company: r.company || match.person.company } : r);
 // What the reply should ask for: at most two things. Nothing when we cannot do the work anyway.
 export const missing = (r) => !canServe(r) ? [] : [["town", "the town where the work is"], ["deadline", "the date it is needed"], ["phone", "a phone number"]].filter(([f]) => !r[f]).map(([, t]) => t).slice(0, 1).concat("photos or measurements").slice(0, 2);
 
@@ -103,7 +103,9 @@ export const wrap = (r, body) => `${HELLO[lang(r)]}${r.name ? " " + r.name.split
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const SAYS_NO = /\b(we|our team|pennybrook signs) (do not|don't|does not|doesn't|cannot|can't|can not|never|are not|aren't|is not|isn't|won't|will not)\b|\bno (hacemos|trabajamos|podemos|ofrecemos|gestionamos|tramitamos|nos (encargamos|ocupamos))\b|\bnous (ne |n['’])/i;
-const PROMO = /guarante|discount|% off|cheapest|descuento|garant[ií]|remise|réduction/i;
+const PROMO = /guarante|discount|\d\s*%|\bper ?cent\b|por ciento|pour ?cent|\b(price|rate|cost)s? (cut|drop|reduction)|\b(lower|reduced?|better|special|half) (the )?(price|rate|cost)|\boff the (\w+ )?(price|bill|total)|less than (the |our |your )?(\w+ )?price|cheap(er|est)|descuento|rebaja|garant[ií]|remise|réduction/i;
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic|janv|f[ée]vr|avr|mai|juin|juil|ao[ûu]t|d[ée]c)[a-zé]*";
+const A_DATE = new RegExp(`\\b${MONTH}\\.? \\d{1,2}\\b|\\b\\d{1,2}(?:st|nd|rd|th|er)? (?:de |of )?${MONTH}\\b|\\b\\d{1,2}[/.]\\d{1,2}\\b`, "i"), DONE = /\b(ready|finish(ed)?|done|complet\w*|deliver\w*|install\w*|in place|put up|hung|start\w*|list[oa]s?|terminad\w*|entreg\w*|instal\w*|pr[êe]te?s?|livr\w*|termin\w*)\b/i;
 // "Somebody from the office will answer your question about the discount" is fine, as long as the sentence says nothing more.
 const PASSED_ON = /^\s*(some(one|body) from (the|our) office will answer your (other )?questions? about (the |a |an |any |your )?|alguien de (la|nuestra) oficina (le )?(responderá|contestará) (a )?su pregunta sobre (el |la |un |una )?|une personne (du|de notre) bureau (vous )?répondra à votre question sur (la |le |une? )?)(\d+ ?% )?[\p{L}\d%]+( (off|request))?\s*$/iu;
 const FREE = /\bfree\b|gratis|gratuit|sin cost[eo]|sans frais/i, VISIT = /visit|d[ée]plac|desplaz/i;
@@ -113,11 +115,12 @@ export function checkReply(body, r, text) {
   if (t.length < 40) bad.push("too short");
   if (t.split(/\s+/).length > 130) bad.push("longer than 130 words");
   if (/[$€£]|\b(usd|eur|dollars?|euros?)\b/i.test(t)) bad.push("names a price");
+  if (/\b(costs?|pay|charge|price (is|will be|of)|in total|total of|for only|cuesta|precio de|co[ûu]te)\b[^.!?\n]{0,30}\b\d{1,3}([., ]?\d{3})+\b|\b\d{1,3}([., ]?\d{3})+\b[^.!?\n]{0,15}\b(in total|altogether|all in)\b/i.test(t)) bad.push("names a price");
   const odd = amountsIn(t).filter((n) => !known.includes(n)); if (odd.length) bad.push(`number that is not in the message or in our facts: ${odd.join(", ")}`);
   for (const m of low.matchAll(new RegExp(`\\b(${WORDS.join("|")})\\s+(hour|day|week|month)s?\\b`, "g"))) if (!(FACTS + text).toLowerCase().includes(m[0]) && !FACTS.includes(`${WORDS.indexOf(m[1])} ${m[2]}`)) bad.push(`"${m[0]}" is not in our facts`);
   if (t.split(/[.!?]/).some((x) => PROMO.test(x) && !PASSED_ON.test(x))) bad.push("offers a discount or a guarantee");
   if (t.replace(/feel free/gi, "").split(/[.!?]/).some((x) => FREE.test(x) && !VISIT.test(x))) bad.push("offers something free");
-  if (/\b(we|i)( can| will|'ll| are able to)[^.?!]{0,60}\b(by|before|in time|on time)\b/i.test(t)) bad.push("promises a date");
+  if (/\b(we|i)( can| will|'ll| are able to)[^.?!]{0,60}\b(by|before|in time|on time)\b/i.test(t) || t.split(/[.!?]/).some((x) => A_DATE.test(x) && DONE.test(x)) || /\b(our word|we promise|i promise|count on (it|us))\b/i.test(t)) bad.push("promises a date");
   if (/\b(tomorrow|tonight|today|this week|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|mi[ée]rcoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|demain)\b/i.test(t)) bad.push("names a day");
   if (canServe(r) && t.split(/[.!?]/).some((x) => SAYS_NO.test(x) && !/ne[oó]n|néon|yard sign/i.test(x))) bad.push("says no to something, and our facts do not say that");
   const NOT_OURS = /ne[oó]n|néon|yard sign/i; if (NOT_OURS.test(t) && !NOT_OURS.test(text)) bad.push("talks about neon or yard signs, which nobody asked about");
@@ -125,5 +128,5 @@ export function checkReply(body, r, text) {
   if (/^(hi|hello|dear|hola|bonjour)\b/i.test(t) || /regards|pennybrook signs\s*$/i.test(t)) bad.push("has its own greeting or signature");
   const n = (re) => (low.match(re) || []).length, es = n(/\b(el|los|las|para|una|que|por|su|gracias)\b/g), fr = n(/\b(le|les|pour|une|vous|votre|nous|merci|des)\b/g), en = n(/\b(the|for|you|your|and|we|is|to)\b/g);
   if ({ en, es, fr }[lang(r)] < Math.max(en, es, fr)) bad.push("is in another language than the message");
-  return bad;
+  return [...new Set(bad)];
 }
