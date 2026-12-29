@@ -6,8 +6,16 @@
   <title>HubSpot lead desk: enquiries read, filed and answered after a check | Adnane R. Automations</title>
   <meta name="description" content="AI reads each enquiry, fixed rules check it and look for the customer in HubSpot, and a reply waits for approval. Try it with made-up enquiries or write your own." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/hubspot-lead-desk/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://adnaneautomations.com/demos/hubspot-lead-desk/" />
+  <meta property="og:title" content="HubSpot lead desk: enquiries read, filed and answered after a check" />
+  <meta property="og:description" content="AI reads each enquiry, fixed rules check it and look for the customer in HubSpot, and a reply waits for approval. Try it with made-up enquiries or write your own." />
+  <meta property="og:image" content="https://adnaneautomations.com/demos/hubspot-lead-desk/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="demo.css?v=1" />
+  <link rel="stylesheet" href="demo.css?v=3" />
   <style>
     .page, .top__in { max-width: 1180px; }
     .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -28,11 +36,12 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
     <span class="tag">Demo with made-up data</span>
     <h1>HubSpot lead desk</h1>
     <p class="lead">Pennybrook Signs is a made-up sign company. AI reads each enquiry and drafts a reply. Fixed rules check who it is and how good the lead is, then file it in HubSpot. No reply goes out until a person approves it.</p>
+    <dl class="facts"><div><dt>Built with</dt><dd>HubSpot API, Cloudflare Workers AI</dd></div><div><dt>Useful when</dt><dd>Enquiries wait in an inbox for hours</dd></div><div><dt>Test result</dt><dd>40 of 40 messages went the right way</dd></div></dl>
 
     <section class="panel">
       <div class="h"><h2>The board</h2><span class="muted">10 enquiries. Open one.</span></div>
