@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>HubSpot lead desk: enquiries read, filed and answered after a check | Adnane R. Automations</title>
-  <meta name="description" content="AI reads each enquiry, fixed rules check it and look for the customer in HubSpot, and a reply waits for approval. Try it with made-up enquiries or write your own." />
+  <meta name="description" content="AI reads each enquiry, fixed rules check it and look for the customer in HubSpot, and a reply waits for approval. Try it with sample enquiries or write your own." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/hubspot-lead-desk/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://adnaneautomations.com/demos/hubspot-lead-desk/" />
   <meta property="og:title" content="HubSpot lead desk: enquiries read, filed and answered after a check" />
-  <meta property="og:description" content="AI reads each enquiry, fixed rules check it and look for the customer in HubSpot, and a reply waits for approval. Try it with made-up enquiries or write your own." />
+  <meta property="og:description" content="AI reads each enquiry, fixed rules check it and look for the customer in HubSpot, and a reply waits for approval. Try it with sample enquiries or write your own." />
   <meta property="og:image" content="https://adnaneautomations.com/demos/hubspot-lead-desk/share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -36,11 +36,11 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/work">← All projects</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
-    <span class="tag">Demo with made-up data</span>
+    <span class="tag">Sample data</span>
     <h1>HubSpot lead desk</h1>
-    <p class="lead">Pennybrook Signs is a made-up sign company. AI reads each enquiry and drafts a reply. Fixed rules check who it is and how good the lead is, then file it in HubSpot. No reply goes out until a person approves it.</p>
+    <p class="lead">Pennybrook Signs is an example sign company. AI reads each enquiry and drafts a reply. Fixed rules check who it is and how good the lead is, then file it in HubSpot. No reply goes out until a person approves it.</p>
     <dl class="facts"><div><dt>Built with</dt><dd>HubSpot API, Cloudflare Workers AI</dd></div><div><dt>Useful when</dt><dd>Enquiries wait in an inbox for hours</dd></div><div><dt>Test result</dt><dd>40 of 40 messages went the right way</dd></div></dl>
 
     <section class="panel">
@@ -73,17 +73,17 @@
     </section>
 
     <section class="panel">
-      <h2>What this demo does not do</h2>
+      <h2>What it does not do</h2>
       <ul class="plain">
         <li>It is not connected to a mailbox or a web form. The HubSpot part reads text files, and approved replies go to a folder.</li>
-        <li>The page works with a copy of five made-up customers. It does not change anything in HubSpot.</li>
-        <li>The points are simple rules for one made-up company. Yours would come from the deals you won and lost.</li>
+        <li>The page works with a copy of five sample customers. It does not change anything in HubSpot.</li>
+        <li>The points are simple rules for one example company. Yours would come from the deals you won and lost.</li>
         <li>AI still makes mistakes, for example greeting the assistant when the mail goes to the boss. That is why a person reads each reply.</li>
       </ul>
       <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own enquiries</a><a class="btn" href="https://github.com/AdnaneRkik/hubspot-lead-desk">Read the code</a></p>
     </section>
   </main>
-  <footer class="foot">Built by Adnane Rkik. Pennybrook Signs and all people here are made up. Not affiliated with HubSpot.</footer>
+  <footer class="foot">Built by Adnane Rkik. Pennybrook Signs is an example company with sample data. Not affiliated with HubSpot.</footer>
   <script type="module">
     import { SERVICES, checkReply, digits, findPerson, points, route, withKnown } from "./rules.js?v=2";
     const $ = (id) => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -131,7 +131,7 @@
       const ta = el("textarea"), info = el("p", "muted"), row = el("div", "row"), ok = el("button", "btn btn--main", "Approve and send"); ta.id = "reply"; ta.value = d.reply; ta.setAttribute("aria-label", "Reply");
       const look = () => { const lines = ta.value.trim().split("\n\n"), body = lines.length > 2 ? lines.slice(1, -1).join("\n\n") : ta.value, bad = checkReply(body, r, d.text); info.textContent = bad.length ? `Please look again. The text ${bad.map((b) => /^(too|longer)/.test(b) ? "is " + b : /^(number|")/.test(b) ? "has a " + b.replace(/^"/, 'time that is not in our facts: "').replace(/" is not in our facts$/, '"') : b).join(", ")}. You can still send it, you decide.` : "The rules found nothing obvious: no price, discount, promised date or unknown number. A person still has to read it."; info.className = bad.length ? "note note--bad" : "muted"; ok.disabled = !ta.value.trim(); };
       ta.oninput = () => { d.reply = ta.value; look(); }; ok.onclick = () => { d.to = "sent"; d.why = ""; draw(); };
-      row.append(ok, el("span", "muted", `To ${r.email}. In this demo nothing is really sent.`));
+      row.append(ok, el("span", "muted", `To ${r.email}. Nothing is really sent here.`));
       box.append(el("h3", "", d.draft.by === "AI" ? "The reply AI drafted. You can change it." : "The standard reply, because the AI drafts were refused."), ta, info); if (d.draft.by === "AI" && d.draft.refused?.length) box.append(el("p", "muted", `The first draft was thrown away, because it ${d.draft.refused[0].join(", ")}.`)); box.append(row); look();
     }
     $("fill").onclick = () => { $("own").value = "Hello, I run a small gym in Dunmere and want our name on two front windows. We can spend about $1,700 and need it by April 9. Can you give me 20% off, and is the visit free?\n\nJordan Vale, Vale Fitness\njordan@valefitness.example.com"; $("own").focus(); };
@@ -140,12 +140,12 @@
       try {
         const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }), r = await res.json(); if (!res.ok) throw new Error(r.error);
         open = prepare({ id: "own" + ++own, subject: "Your enquiry" + (own > 1 ? " " + own : ""), text, ...r }, new Date().toISOString().slice(0, 10)); items.unshift(open); draw(); $("doc").scrollIntoView({ block: "start" });
-      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "The demo could not be reached. Please try again in a moment." : e.message; $("error").hidden = false; }
+      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "This page could not reach the server. Please try again in a moment." : e.message; $("error").hidden = false; }
       b.disabled = false; b.textContent = "Send it to the desk";
     };
     const row = (name, f) => { const tr = el("tr"); tr.append(el("td", "", name), el("td", "", f(score.first)), el("td", "", f(score.fresh))); return tr; }, t = el("table"), hr = el("tr"); ["", "First 30 messages", "10 new messages"].forEach((x) => hr.append(el("th", "", x)));
     t.append(hr, row("Facts read correctly", (x) => `${x.right} of ${x.fields}`), row("Sent the right way", (x) => `${x.routed} of ${x.messages}`), row("Needed a person but did not get one", (x) => String(x.slipped)), row("Customers matched correctly", (x) => `${x.matched} of ${x.messages}`), row("High, Medium or Low as expected", (x) => `${x.level} of ${x.leveled}`));
-    const sc = el("div", "scroll"); sc.append(t); $("score").append(sc, el("p", "muted", "The AI instructions were improved after a first run on the 30 messages. The 10 new ones were written after that. All of them were written for this demo, so a real inbox will score differently."));
+    const sc = el("div", "scroll"); sc.append(t); $("score").append(sc, el("p", "muted", "The AI instructions were improved after a first run on the 30 messages. The 10 new ones were written after that. All of them were written for this test, so a real inbox will score differently."));
     open = items.find((d) => d.id === "01"); draw();
   </script>
 </body>

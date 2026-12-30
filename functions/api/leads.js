@@ -7,7 +7,7 @@ const PAUSED = "Live reading is paused because the free daily AI allowance is us
 // Reads one message and drafts a reply. It is not connected to HubSpot and stores nothing. Who it is, the points and the route are worked out in the page.
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return json({ error: "Use the demo page to send text." }, 403);
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Use the project page to send text." }, 403);
   const raw = await request.text();
   if (raw.length > 12000) return json({ error: "The text is too long." }, 413);
   let text; try { text = String(JSON.parse(raw).text || "").trim(); } catch { return json({ error: "Send JSON with a text." }, 400); }

@@ -2,7 +2,7 @@
 
 Reads enquiries with AI, finds out whether the person is already in HubSpot, gives the lead points and drafts a reply. The reply waits in the deal until a person approves it. Uses the HubSpot CRM API, Cloudflare Workers AI and plain Node, no packages to install.
 
-This is a demo. Pennybrook Signs, the company in the example, and all its customers are made up. [Try it in the browser](https://adnaneautomations.com/demos/hubspot-lead-desk/), also with your own text.
+Pennybrook Signs is an example company with sample customers. [Try it in the browser](https://adnaneautomations.com/demos/hubspot-lead-desk/), also with your own text.
 
 ![The deal board in HubSpot](public/board.png)
 
@@ -18,7 +18,7 @@ This is a demo. Pennybrook Signs, the company in the example, and all its custom
 ![One deal with the draft reply, the points and the note](public/deal.png)
 
 ## Results
-The AI read 40 messages written for this demo, on December 28, 2026. The last 10 were written after the AI instructions were finished.
+The AI read 40 messages written for this project, on December 28, 2026. The last 10 were written after the AI instructions were finished.
 
 | | First 30 messages | 10 new messages |
 |---|---|---|
@@ -60,5 +60,5 @@ node hubspot/send.mjs          sends what was approved, here into the folder "ou
 
 ## Limits
 - It reads text files. There is no mailbox or web form connected, and approved replies go to a folder. The place for a mail service is one function in `hubspot/send.mjs`.
-- The points are simple rules for one made-up company. For a real one they should come from the deals it won and lost.
+- The points are simple rules for one example company. For a real one they should come from the deals it won and lost.
 - AI can still say something odd, for example greet the assistant when the enquiry is for the boss. The rules catch prices, promises and numbers, not every wrong word, so a person reads each reply.

@@ -1,7 +1,7 @@
 {
   "name": "hubspot-lead-desk",
   "version": "1.0.0",
-  "description": "Reads enquiries with AI, checks them with fixed rules, files them in HubSpot and drafts a reply that a person approves. Demo with made-up data.",
+  "description": "Reads enquiries with AI, checks them with fixed rules, files them in HubSpot and drafts a reply that a person approves. With sample data.",
   "license": "MIT",
   "private": true,
   "type": "module",
