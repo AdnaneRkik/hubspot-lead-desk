@@ -36,9 +36,9 @@ ${row("Known customers found, nobody matched by mistake", (x) => `${x.matched} o
 ${row("High, Medium or Low as expected", (x) => `${x.level} of ${x.leveled}`)}
 ${row("Drafts fine at once / on the second try / replaced by the standard text", (x) => `${x.first} / ${x.second} / ${x.standard}`)}
 
-The instructions for the AI were improved after a first run on the 30 messages: that run took an accepted quote for a new enquiry and a repair for something else. The 10 new messages were written after that. Writing them showed two gaps in the fixed rules (amounts like "1 200 $", and unclear messages now go to a person), which were closed before the AI read them. Trying the finished demo then changed the rules for drafts: no talk about neon or yard signs when nobody asked, no "we do not do that" when our facts do not say so (one draft made up that we do not handle permits), and "the office will answer your question about the discount" is allowed. The numbers here are from after those changes.
+The instructions for the AI were improved after a first run on the 30 messages: that run took an accepted quote for a new enquiry and a repair for something else. The 10 new messages were written after that. Writing them showed two gaps in the fixed rules (amounts like "1 200 $", and unclear messages now go to a person), which were closed before the AI read them. Trying the finished page then changed the rules for drafts: no talk about neon or yard signs when nobody asked, no "we do not do that" when our facts do not say so (one draft made up that we do not handle permits), and "the office will answer your question about the discount" is allowed. The numbers here are from after those changes.
 
-The messages were written for this demo. This shows how the demo behaves, not how it will do on a real inbox. All drafts are in [replies.md](replies.md).
+The messages were written for this project. This shows how it behaves on them, not how it will do on a real inbox. All drafts are in [replies.md](replies.md).
 
 | | Message | Expected | Got | Points | Different from expected |
 |---|---|---|---|---|---|

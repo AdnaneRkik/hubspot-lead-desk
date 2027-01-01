@@ -1,4 +1,4 @@
-// Prepares an empty HubSpot account: names of the stages, the extra deal fields and five made-up customers. Safe to run twice.
+// Prepares an empty HubSpot account: names of the stages, the extra deal fields and five sample customers. Safe to run twice.
 import { readFileSync } from "node:fs";
 import { api, create, link, read, wait } from "./client.mjs";
 import { STAGES, DEAL_FIELDS, LEGAL_BASIS } from "./config.mjs";

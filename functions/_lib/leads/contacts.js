@@ -1,4 +1,4 @@
-// The five made-up customers. Built from public/contacts.json by npm run page.
+// The five sample customers. Built from public/contacts.json by npm run page.
 export const CONTACTS = [
  {
   "name": "Dana Whitlock",
@@ -22,7 +22,7 @@ export const CONTACTS = [
   "phone": "(555) 010-2046",
   "company": "Castle Orchard Dental",
   "town": "Castle Orchard",
-  "note": "Storefront sign, being made"
+  "note": "Storefront sign, installed in November 2026"
  },
  {
   "name": "Tom Belcourt",

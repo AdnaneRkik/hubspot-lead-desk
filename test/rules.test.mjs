@@ -20,6 +20,13 @@ test("a date needs its day and month in the message", () => {
   assert.equal(seen("2027-04-10", "avant le 10 avril"), "2027-04-10");
   assert.equal(seen("2027-02-26", "by 2/26"), "2027-02-26");
 });
+test("a date in words is worked out by rules, and the words are kept", () => {
+  const read = (deadline, text) => keepWhatIsWritten({ ...base, kind: "new_work", deadline }, text, "2026-12-31");
+  const a = read("2027-02-28", "Could you be done by the end of February?"); assert.equal(a.read.deadline, "2027-02-28"); assert.equal(a.read.deadlineWords, "end of February"); assert.ok(!a.removed.some((x) => x.startsWith("deadline")));
+  assert.equal(read(null, "We need it by the end of February").read.deadline, "2027-02-28"); assert.equal(read("2027-01-20", "We need it in three weeks").read.deadline, "2027-01-21");
+  assert.equal(read(null, "The old one broke at the end of November").read.deadline, null); assert.equal(read(null, "We moved in 2 weeks ago").read.deadline, null);
+  assert.ok(points(a.read, "2026-12-31").rows.some((x) => /59 days, from "end of February"/.test(x.why)));
+});
 test("amounts in American, European and short form", () => {
   assert.deepEqual(amountsIn("$4,500 or 2.000 or $6k or 1,250.50 or 1 200 $"), [4500, 2000, 6000, 1250.5, 1200]);
 });
@@ -113,3 +120,12 @@ test("the expected results of the test messages fit the rules", () => {
     assert.equal(route(read, match, TODAY).to, m.to, m.id + " route"); if (m.level && "budget" in m.want) assert.equal(points(withKnown(read, match), TODAY).level, m.level, m.id + " level " + points(withKnown(read, match), TODAY).total);
   }
 });
+
+test("the day they want a quote is not the day they need the sign", () => {
+  const read = (text, deadline = null) => keepWhatIsWritten({ ...base, deadline }, text, "2026-12-31").read.deadline;
+  assert.equal(read("Please send me a quote by the end of January.", "2027-01-31"), null); assert.equal(read("Can you call me within two weeks?"), null);
+  assert.equal(read("We need the sign by the end of January."), "2027-01-31"); assert.equal(read("Please quote for a sign we need by the end of January."), "2027-01-31");
+  assert.equal(read("Send me a quote by the end of January, we open by the end of March."), "2027-03-31");
+});
+test("\"rely on us\" is no promise", () => assert.deepEqual(checkReply("Thank you for your message. You can rely on us for window graphics. Could you send photos and measurements of the glass?", base, ""), []));
+test("a promise in other words is found", () => assert.ok(checkReply("Thank you for your message. Repairs in the first year are on us, and the site visit is free.", base, "").length));

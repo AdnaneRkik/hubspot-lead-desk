@@ -44,7 +44,7 @@ try {
   check("the edited text is sent, once, to the right address", sent.length === 1 && sent[0].text.startsWith("Hi, I changed") && sent[0].to === answer.email, JSON.stringify(s1));
   check("the card moves on and the task is done", after.properties.dealstage === stage("sent") && (await read("tasks", linked(after, "tasks")[0], { properties: ["hs_task_status"] })).properties.hs_task_status === "COMPLETED");
   await sendApproved(mail); check("the next run sends nothing", sent.length === 1);
-  await approve(again.deal); const f = await sendApproved(async () => { throw new Error("mailbox full"); }), fd = await deal(again.id); check("mail service fails: back to a person, marked as not sent", /mailbox full/.test(f[0]?.why) && fd.properties.dealstage === stage("person") && !fd.properties.reply_sent_at, JSON.stringify(f));
+  await approve(again.deal); const f = await sendApproved(async () => { throw Object.assign(new Error("mailbox full"), { refused: true }); }), fd = await deal(again.id); check("mail service fails: back to a person, marked as not sent", /mailbox full/.test(f[0]?.why) && fd.properties.dealstage === stage("person") && !fd.properties.reply_sent_at, JSON.stringify(f));
   await approve(again.deal, { reply_sent_at: new Date().toISOString() }); const h = await sendApproved(mail); check("a run that died while sending is not repeated blindly", sent.length === 1 && /stopped while sending/.test(h[0]?.why), JSON.stringify(h));
   await approve(second.deal); const n = await sendApproved(mail); check("no contact on the deal: nothing is sent", sent.length === 1 && /no contact/.test(n[0]?.why), JSON.stringify(n));
 } catch (e) { check("the test ran to the end", false, e.stack); }

@@ -1,7 +1,7 @@
 // A small client for the HubSpot CRM API, version 2026-09. The key is a service key with only contact, company and deal rights.
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-const key = () => { if (process.env.HUBSPOT_KEY) return process.env.HUBSPOT_KEY; try { return readFileSync(`${homedir()}/.hubspot-demo-key`, "utf8").trim(); } catch { console.error('No HubSpot key. Set HUBSPOT_KEY, see "Run it" in the README.'); process.exit(1); } };
+const key = () => { if (process.env.HUBSPOT_KEY) return process.env.HUBSPOT_KEY; try { return readFileSync(`${homedir()}/.hubspot-key`, "utf8").trim(); } catch { console.error('No HubSpot key. Set HUBSPOT_KEY, see "Run it" in the README.'); process.exit(1); } };
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function api(method, path, body, tries = 4) {

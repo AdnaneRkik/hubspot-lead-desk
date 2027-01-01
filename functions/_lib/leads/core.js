@@ -46,7 +46,7 @@ export async function readMessage(ai, text, today) {
   const out = await call(ai, READ, `Today is ${today}.\nMessage:\n${text}`, 600), reply = say(out);
   let raw = reply; if (typeof reply === "string") { try { raw = JSON.parse(reply.match(/\{[\s\S]*\}/)[0]); } catch { raw = null; } }
   const read = clean(raw);
-  return { ...(read ? keepWhatIsWritten(read, text) : { read: null, removed: [] }), units: out.usage?.neurons || 0 };
+  return { ...(read ? keepWhatIsWritten(read, text, today) : { read: null, removed: [] }), units: out.usage?.neurons || 0 };
 }
 
 // The drafting step does not get the original message, only the facts that passed the rules, plus the summary and the questions the first step wrote.

@@ -1,6 +1,6 @@
 // Everything that is decided by fixed rules: what counts as true, who it is, the points, and what a reply may say.
 // No AI here. The same file runs in the page, on the server, in the HubSpot scripts and in the tests.
-// Pennybrook Signs, its towns, its customers and its numbers are made up.
+// Pennybrook Signs is an example company. Its towns, customers and numbers are sample data.
 export const SERVICES = { storefront: "Storefront sign", window: "Window graphics", vehicle: "Vehicle wrap", event: "Banners and event displays", repair: "Sign repair" };
 export const TOWNS = ["Fallow Ridge", "Dunmere", "Castle Orchard", "Wrenfield", "Port Ellery"];
 export const FACTS = `Pennybrook Signs makes storefront signs, window graphics, vehicle wraps, and banners and event displays, and repairs signs.
@@ -23,6 +23,28 @@ const dateSeen = (date, text) => {
   const nums = (text.match(/\d+/g) || []).map(Number);
   return nums.includes(Number(m[2])) && (nums.includes(Number(m[1])) || new RegExp("(^|[^a-z])(" + MONTHS[m[1] - 1] + ")", "i").test(text));
 };
+// "By the end of February", "in three weeks", "mid March": a date without a day. Fixed rules work out the day and keep the customer's words, so nobody has to ask again.
+const M_NAMES = "january|february|march|april|may|june|july|august|september|october|november|december".split("|"), COUNT = "one two three four five six seven eight nine ten eleven twelve".split(" ");
+const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+// "Send me a quote by the end of January" says when they want an answer, not when they need the sign.
+const ANSWER_BY = /\b(quotes?|estimate|proposal|prices?|pricing|reply|answer|respond|call|get back to (?:me|us)|hear (?:back|from you))\b(?:(?!\b(?:need|needed|want|installed?|ready|open|opens|opening|up)\b)[^.!?]){0,25}?\b(?:by|before|until|within|in|at)\b[^.!?,;]*/gi;
+export function spokenDate(text, today) {
+  const t = String(text).replace(/\s+/g, " ").replace(ANSWER_BY, "$1"), [y, m0, d0] = today.split("-").map(Number), month = `(${M_NAMES.join("|")}|next month|this month|the month)`;
+  let m = new RegExp(`\\b(?:by|before|until|for|in|at|around)? ?(?:the )?(end|beginning|start|middle|mid)(?:[- ]of|-)? ?(?:of )?${month}\\b`, "i").exec(t);
+  if (m) {
+    m = [m[0], ...m.slice(1).map((x) => x.toLowerCase())];
+    const named = M_NAMES.indexOf(m[2]), at = named < 0 ? m0 - 1 + (m[2] === "next month" ? 1 : 0) : named, year = named >= 0 && named < m0 - 1 ? y + 1 : y;
+    const date = m[1] === "end" ? iso(year, at + 1, 0) : iso(year, at, /^mid/.test(m[1]) ? 15 : 5);
+    return { date, firm: /^(by|before|until)\b/i.test(m[0].trim()), words: m[0].trim().replace(/^(by|before|until|for|in|at|around) /i, "").replace(/^the /i, "") };
+  }
+  m = new RegExp(`\\b(?:in|within)(?: the)?(?: next)? (\\d{1,2}|a|${COUNT.join("|")}) (day|week|month)s?\\b(?! (?:ago|old|warranty))`, "i").exec(t);
+  if (m) {
+    m = [m[0], ...m.slice(1).map((x) => x.toLowerCase())];
+    const n = m[1] === "a" ? 1 : COUNT.includes(m[1]) ? COUNT.indexOf(m[1]) + 1 : Number(m[1]);
+    return { date: m[2] === "month" ? iso(y, m0 - 1 + n, d0) : iso(y, m0 - 1, d0 + n * (m[2] === "week" ? 7 : 1)), firm: /^within/i.test(m[0]), words: m[0] };
+  }
+  return null;
+}
 export const amountsIn = (text) => (String(text).match(/\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d)|\d[\d.,]*\s*k?\b/gi) || []).map((x) => {
   let s = x.replace(/[.,]+$/, ""), k = /k$/i.test(s.trim()); s = s.replace(/[^\d.,]/g, "");
   const dec = /[.,](\d{1,2})$/.exec(s); s = dec ? s.slice(0, dec.index).replace(/[.,]/g, "") + "." + dec[1] : s.replace(/[.,]/g, "");
@@ -30,7 +52,7 @@ export const amountsIn = (text) => (String(text).match(/\d{1,3}(?:[ \u00a0\u202f
 });
 
 // The AI may only hand over what is written in the message. Everything else is removed and listed.
-export function keepWhatIsWritten(read, text) {
+export function keepWhatIsWritten(read, text, today) {
   const r = { ...read }, removed = [], flat = norm(text);
   const drop = (f) => { removed.push(`${f}: ${r[f]}`); r[f] = null; };
   for (const f of ["name", "company"]) if (r[f] && !flat.includes(norm(r[f]))) drop(f);
@@ -40,7 +62,10 @@ export function keepWhatIsWritten(read, text) {
   if (r.town && !TOWNS.includes(r.town)) r.town = TOWNS.find((t) => norm(t) === norm(r.town)) || r.town;
   if (r.town && !flat.includes(norm(r.town))) drop("town");
   if (r.budget !== null && !amountsIn(text).includes(r.budget)) drop("budget");
-  if (r.deadline && !dateSeen(r.deadline, text)) drop("deadline");
+  const spoken = today && r.kind === "new_work" && (!r.deadline || !dateSeen(r.deadline, text)) ? spokenDate(text, today) : null;
+  // Without a date from the AI, only "by", "before", "until" and "within" count. "It broke at the end of May" is no deadline.
+  if (spoken && (r.deadline || spoken.firm)) { r.deadline = spoken.date; r.deadlineWords = spoken.words; }
+  else if (r.deadline && !dateSeen(r.deadline, text)) drop("deadline");
   return { read: r, removed };
 }
 
@@ -63,7 +88,7 @@ export function points(r, today) {
   add(TOWNS.includes(r.town) ? 20 : 0, 20, TOWNS.includes(r.town) ? `${r.town} is in our area` : r.town ? `${r.town} is outside our area` : "No town named");
   add(r.budget >= 1500 ? 20 : r.budget ? 10 : 0, 20, r.budget ? `Budget named: $${r.budget.toLocaleString("en-US")}` : "No budget named");
   const gap = r.deadline ? dayGap(today, r.deadline) : null;
-  add(gap !== null && gap >= 0 && gap <= 90 ? 15 : gap > 90 ? 5 : 0, 15, gap === null ? "No date named" : gap < 0 ? "The date is in the past" : `Needed in ${gap} days`);
+  add(gap !== null && gap >= 0 && gap <= 90 ? 15 : gap > 90 ? 5 : 0, 15, gap === null ? "No date named" : gap < 0 ? "The date is in the past" : `Needed in ${gap} days${r.deadlineWords ? `, from "${r.deadlineWords}"` : ""}`);
   add(r.phone ? 10 : 0, 10, r.onFile ? "Phone number already on file" : r.phone ? "Left a phone number" : "No phone number");
   add(r.company ? 5 : 0, 5, r.company ? `Company named: ${r.company}` : "No company named");
   const total = rows.reduce((s, x) => s + x.n, 0);
@@ -103,7 +128,7 @@ export const wrap = (r, body) => `${HELLO[lang(r)]}${r.name ? " " + r.name.split
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const SAYS_NO = /\b(we|our team|pennybrook signs) (do not|don't|does not|doesn't|cannot|can't|can not|never|are not|aren't|is not|isn't|won't|will not)\b|\bno (hacemos|trabajamos|podemos|ofrecemos|gestionamos|tramitamos|nos (encargamos|ocupamos))\b|\bnous (ne |n['’])/i;
-const PROMO = /guarante|discount|\d\s*%|\bper ?cent\b|por ciento|pour ?cent|\b(price|rate|cost)s? (cut|drop|reduction)|\b(lower|reduced?|better|special|half) (the )?(price|rate|cost)|\boff the (\w+ )?(price|bill|total)|less than (the |our |your )?(\w+ )?price|cheap(er|est)|descuento|rebaja|garant[ií]|remise|réduction/i;
+const PROMO = /guarante|(\b(is|are|be)|['’](s|re)) on us\b|\bon the house\b|discount|\d\s*%|\bper ?cent\b|por ciento|pour ?cent|\b(price|rate|cost)s? (cut|drop|reduction)|\b(lower|reduced?|better|special|half) (the )?(price|rate|cost)|\boff the (\w+ )?(price|bill|total)|less than (the |our |your )?(\w+ )?price|cheap(er|est)|descuento|rebaja|garant[ií]|remise|réduction/i;
 const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic|janv|f[ée]vr|avr|mai|juin|juil|ao[ûu]t|d[ée]c)[a-zé]*";
 const A_DATE = new RegExp(`\\b${MONTH}\\.? \\d{1,2}\\b|\\b\\d{1,2}(?:st|nd|rd|th|er)? (?:de |of )?${MONTH}\\b|\\b\\d{1,2}[/.]\\d{1,2}\\b`, "i"), DONE = /\b(ready|finish(ed)?|done|complet\w*|deliver\w*|install\w*|in place|put up|hung|start\w*|list[oa]s?|terminad\w*|entreg\w*|instal\w*|pr[êe]te?s?|livr\w*|termin\w*)\b/i;
 // "Somebody from the office will answer your question about the discount" is fine, as long as the sentence says nothing more.
@@ -111,7 +136,7 @@ const PASSED_ON = /^\s*(some(one|body) from (the|our) office will answer your (o
 const FREE = /\bfree\b|gratis|gratuit|sin cost[eo]|sans frais/i, VISIT = /visit|d[ée]plac|desplaz/i;
 // A draft that promises something the company has not promised is thrown away before anybody sees it.
 export function checkReply(body, r, text) {
-  const bad = [], t = String(body || "").trim(), known = amountsIn(FACTS + " " + text), low = t.toLowerCase();
+  const bad = [], t = String(body || "").trim(), known = amountsIn(FACTS + " " + text).filter((n) => n !== r.budget), low = t.toLowerCase();
   if (t.length < 40) bad.push("too short");
   if (t.split(/\s+/).length > 130) bad.push("longer than 130 words");
   if (/[$€£]|\b(usd|eur|dollars?|euros?)\b/i.test(t)) bad.push("names a price");
@@ -121,6 +146,9 @@ export function checkReply(body, r, text) {
   if (t.split(/[.!?]/).some((x) => PROMO.test(x) && !PASSED_ON.test(x))) bad.push("offers a discount or a guarantee");
   if (t.replace(/feel free/gi, "").split(/[.!?]/).some((x) => FREE.test(x) && !VISIT.test(x))) bad.push("offers something free");
   if (/\b(we|i)( can| will|'ll| are able to)[^.?!]{0,60}\b(by|before|in time|on time)\b/i.test(t) || t.split(/[.!?]/).some((x) => A_DATE.test(x) && DONE.test(x)) || /\b(our word|we promise|i promise|count on (it|us))\b/i.test(t)) bad.push("promises a date");
+  if (t.split(/[.!?]/).some((x) => DONE.test(x) && /\b(for|before|by|at) (your|the) (grand )?(opening|event|launch|fair|show|party|wedding)\b/i.test(x)) || /\b(up|ready) (for|before|by) (your|the) (grand )?(opening|event|launch)\b/i.test(t)) bad.push("promises a date");
+  if (/\b(match|beat) (any|their|that|the|your|every)\b[^.?!]{0,30}\b(quote|price|offer)\b|\bno (extra |additional )?(charge|cost)\b|\ball[- ]?included\b|\bis enough for\b/i.test(t)) bad.push("says something about the price");
+  if (/\b(we|our team)( can| will|'ll)? (take care of|handle|arrange|get|apply for)\b[^.?!]{0,40}\bpermits?\b/i.test(t)) bad.push("promises to get the permit, and our facts do not say that");
   if (/\b(tomorrow|tonight|today|this week|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|mi[ée]rcoles|jueves|viernes|lundi|mardi|mercredi|jeudi|vendredi|demain)\b/i.test(t)) bad.push("names a day");
   if (canServe(r) && t.split(/[.!?]/).some((x) => SAYS_NO.test(x) && !/ne[oó]n|néon|yard sign/i.test(x))) bad.push("says no to something, and our facts do not say that");
   const NOT_OURS = /ne[oó]n|néon|yard sign/i; if (NOT_OURS.test(t) && !NOT_OURS.test(text)) bad.push("talks about neon or yard signs, which nobody asked about");

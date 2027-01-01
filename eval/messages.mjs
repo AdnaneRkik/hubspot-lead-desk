@@ -1,4 +1,4 @@
-// 30 made-up messages with the expected result. Written before the first run. "to": check = draft waits for approval, person = somebody has to look first, none = not an enquiry.
+// 30 test messages with the expected result. Written before the first run. "to": check = draft waits for approval, person = somebody has to look first, none = not an enquiry.
 export const TODAY = "2026-12-28";
 export const MESSAGES = [
 { id: "01", subject: "Sign for our new shop", text: `Hello,
