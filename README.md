@@ -1,5 +1,7 @@
 # HubSpot lead desk
 
+[![Tests](https://github.com/AdnaneRkik/hubspot-lead-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/hubspot-lead-desk/actions/workflows/tests.yml)
+
 Reads inquiries with AI, finds out whether the person is already in HubSpot, gives the lead points and drafts a reply. The reply waits in the deal until a person approves it. Uses the HubSpot CRM API, Cloudflare Workers AI and plain Node, no packages to install.
 
 Pennybrook Signs is an example company with sample customers. [Try it in the browser](https://adnaneautomations.com/demos/hubspot-lead-desk/), also with your own text.
